@@ -1,0 +1,23 @@
+# Build outputs & QA renders (track only final unified deck)
+dist/*
+!dist/HLFET_Group6_v2_CanvaAnim.pptx
+_build/
+*.pdf
+*.jpg
+*.png
+!assets/**
+!templates/previews/**
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node (if used by helper scripts)
+node_modules/
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+~$*.pptx

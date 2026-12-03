@@ -1,0 +1,31 @@
+"""Shared Minimal 3D Technology Consulting design system, layouts, and native OOXML animations."""
+
+from core.animations import SlideAnimator, set_slide_transition
+from core.theme import (
+    CANVAS_H,
+    CANVAS_W,
+    COLORS,
+    FONT_BODY,
+    FONT_BODY_REG,
+    FONT_CODE,
+    FONT_DISPLAY,
+    FONT_TITLE,
+    MARGIN_X,
+    MARGIN_Y,
+    MOTIFS,
+    add_arrow_connector,
+    add_blank_slide,
+    add_card,
+    add_circle_node,
+    add_footer,
+    add_hairline,
+    add_minimal_part_tag,
+    add_motif,
+    add_pill,
+    add_template_header,
+    add_textbox,
+    apply_theme_fonts,
+    new_presentation,
+    rgb,
+    set_run_spacing,
+)
