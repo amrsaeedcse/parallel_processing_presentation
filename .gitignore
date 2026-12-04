@@ -1,6 +1,6 @@
 # Build outputs & QA renders (track only final unified deck)
 dist/*
-!dist/HLFET_Group6_v2_CanvaAnim.pptx
+!dist/HLFET_Group6_Parallel_Scheduling.pptx
 _build/
 *.pdf
 *.jpg
