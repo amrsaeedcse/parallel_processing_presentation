@@ -7,7 +7,7 @@ Mini-DAG #2 verified in AGENTS.md Section 6.3.
 
 from __future__ import annotations
 
-from pptx.enum.text import MSO_ANCHOR
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 
 from core.animations import SlideAnimator
 from core.layouts import L05_quad_open, L08_triad_cards, add_dag_diagram, add_gantt_chart
@@ -37,6 +37,21 @@ CCR_EDGES = [
     ("T2", "T4", 1, False),  # Cheap edge c=1
     ("T3", "T4", 8, True),   # Heavy edge c=8
 ]
+
+
+def _set_rtl_notes(slide, text: str) -> None:
+    """Set speaker notes with proper Right-to-Left (BiDi) direction for mixed Arabic/English."""
+    tf = slide.notes_slide.notes_text_frame
+    tf.text = text
+    for p in tf.paragraphs:
+        has_arabic = any("\u0600" <= ch <= "\u06FF" for ch in p.text)
+        pPr = p._p.get_or_add_pPr()
+        if has_arabic:
+            p.alignment = PP_ALIGN.RIGHT
+            pPr.set("rtl", "1")
+        else:
+            p.alignment = PP_ALIGN.LEFT
+            pPr.set("rtl", "0")
 
 
 def _build_high_ccr_proof_slide(prs):
@@ -160,18 +175,28 @@ def build_part_06(prs) -> list:
         footer_right="PART 06  ·  AMR KHALED",
         transition="cover_left",
     )
-    s1.notes_slide.notes_text_frame.text = (
-        "Before criticizing HLFET, we must appreciate its genuine strengths: O(V^2) speed, complete determinism, "
-        "minimal code complexity, and optimal makespan under zero or negligible communication cost."
+    _set_rtl_notes(
+        s1,
+        "السلام عليكم. أنا عمرو خالد، وفي الجزء ده هنتكلم عن مميزات وعيوب خوارزمية HLFET والقيود الهيكلية بتاعتها.\n"
+        "قبل ما ننتقد الخوارزمية، لازم نديها حقها في 4 مميزات حقيقية خلتها الـ Baseline الأساسي في أي دراسة للـ DAG Scheduling:\n"
+        "• أول ميزة هي السرعة الفائقة: بتشتغل في O(V^2) من خلال Pass واحدة من تحت لفوق مع Heap Loop، فبتطلع الجدول في وقت يكاد يكون صفر حتى مع الـ DAGs الكبيرة.\n"
+        "• تاني ميزة إنها 100% Deterministic: يعني لو دخلتلها نفس الـ Graph بنفس قواعد الـ Tie-breaking، هتطلعلك نفس الجدول بالظبط كل مرة.\n"
+        "• تالت ميزة إن جودتها عالية جداً في حالات الـ Low-CCR: زي أنظمة الـ Shared Memory اللي تكلفة النقل فيها تكاد تكون معدومة، وقتها الـ Static b-level بيوصل لنتائج قريبة جداً من الـ Optimal.\n"
+        "• ورابع ميزة البساطة: الكود بتاعها أقل من 20 سطر وبتاخد O(V+E) في الـ Memory.",
     )
     slides.append(s1)
 
     # Slide 2: Visual Proof — High-CCR Counterexample (Mini-DAG #2)
     s2 = _build_high_ccr_proof_slide(prs)
-    s2.notes_slide.notes_text_frame.text = (
-        "Now watch HLFET break on a simple 4-node DAG when Communication-to-Computation Ratio (CCR) is high. "
-        "Edges T1->T2 and T3->T4 cost 8 units over the network. Because HLFET ignores communication, it sees b(T3)=6 > b(T2)=4, "
-        "keeps T3 on P1, and splits T2 onto P2 — triggering an 8-unit network stall that pushes makespan from 9 to 15 (+67% worse!)."
+    _set_rtl_notes(
+        s2,
+        "طيب إمتى HLFET بتقع؟ تعالوا نشوف مثال عملي بالأرقام لما الـ Communication-to-Computation Ratio أو الـ CCR يكون عالي.\n"
+        "قدامنا DAG بسيط من 4 مهام (T1 لحد T4)، وعندنا مسارين تكلفتهم في النقل عالية جداً: c(T1, T2) = 8 و c(T3, T4) = 8.\n"
+        "• لأن HLFET بتتجاهل تكلفة النقل تماماً وبتبص على الـ b-level بس، بتلاقي إن b(T3) = 6 أكبر من b(T2) = 4.\n"
+        "• فبتقرر تخلي T3 على نفس البروسيسور P1 مع T1، وتبعت T2 لبروسيسور تاني P2!\n"
+        "• النتيجة إننا بندفع 8 وحدات تأخير كاملة في الشبكة (Network Stall) مستنيين الداتا تتنقل من T1 لـ T2، وده بيخلي الـ Makespan الإجمالي يوصل لـ 15.\n"
+        "• في المقابل، لو استخدمنا جدول Comm-Aware بيحافظ على المهام اللي بينها نقل تقيل على نفس البروسيسور (T1 مع T2 على P1، و T3 مع T4 على P2)، هنخلص في 9 وحدات بس!\n"
+        "• يعني تجاهل تكلفة النقل لوحده زود وقت التنفيذ بنسبة +67% كاملة.",
     )
     slides.append(s2)
 
@@ -200,10 +225,13 @@ def build_part_06(prs) -> list:
         footer_right="PART 06  ·  AMR KHALED",
         transition="cover_left",
     )
-    s3.notes_slide.notes_text_frame.text = (
-        "Alongside high-CCR failures, HLFET assumes homogeneous processors, uses a non-insertion policy that wastes earlier "
-        "idle holes, and is fragile when actual runtimes deviate from static estimates. Next, Ali compares HLFET against "
-        "the other four course algorithms designed to overcome these exact limits."
+    _set_rtl_notes(
+        s3,
+        "بعيداً عن مشكلة الـ High-CCR، في 3 قيود هيكلية تانية بتمنعنا نعتمد على HLFET في الأنظمة الحديثة:\n"
+        "• أول قيد إنها بتفترض Homogeneous Processors فقط: يعني بتفترض إن كل الـ Cores بنفس السرعة، وده طبعاً بيفشل في الأنظمة الـ Heterogeneous زي الـ CPU مع GPU أو الـ Cloud Nodes المختلفة.\n"
+        "• تاني قيد هو الـ Non-Insertion Policy: الخوارزمية بترمي التاسك دايماً بعد آخر وقت متاح (avail[p]) من غير ما تبص لو في فراغات فاضية قبل كده (Idle Slots) تقدر تستغلها، وده بيهدر وقت البروسيسور.\n"
+        "• تالت قيد هو الحساسية لتغير الأوقات (Estimated-Time Drift): لأنها مبنية على أوقات تقديرية ثابتة قبل التشغيل، فأي Cache Miss أو I/O Spike وقت التنفيذ الفعلي بيبوّظ الجدول كله.\n"
+        "وبكده نكون شفنا حدود HLFET، ودلوقتي علي هيقارنها بباقي الخوارزميات الأربعة اللي اتصممت عشان تحل المشاكل دي تحديداً.",
     )
     slides.append(s3)
 
