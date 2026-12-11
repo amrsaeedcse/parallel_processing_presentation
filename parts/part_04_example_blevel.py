@@ -68,9 +68,14 @@ def build_part_04(prs) -> list:
         transition="cover_left",
     )
     s1.notes_slide.notes_text_frame.text = (
-        "Let us trace HLFET live on our canonical 9-task parallel image analytics pipeline. "
-        "T1 ingests data, fans out into three branches T2, T3, T4, merges through T5–T8, and finishes at T9 Export. "
-        "Sequential work T1 is 32 time units, and we are scheduling onto 3 homogeneous processors with c_ij = 0."
+        "1️⃣ السلايد الأولى (Slide 13) — تعريف الجراف والمسألة\n\n"
+        "دلوقتي بقى بعد ما شوفنا خطوات الـ HLFET والـ Pseudocode بتاعه، هنطبقه بإيدينا خطوة بخطوة على مثال عملي\n\n"
+        "الجراف اللي قدامنا ده هو الـ Canonical DAG بتاعنا، وبيمثل Pipeline لمعالجة الصور متقسم لـ 9 تاسكات معتمدة على بعض، "
+        "من T1 لحد T9، وبيربطهم 12 ايدج . البداية من فوق عند T1 اللي بتستقبل الداتا، وبعدين بتتفرع لـ 3 فروع بالتوازي: "
+        "T2 و T3 و T4، وترجع تتجمع تدريجياً من T5 لـ T8 لحد ما نطلع النتيجة النهائية تحت عند T9.\n\n"
+        "إحنا هنشغل البرنامج ده على 3 بروسيسورز (Homogeneous) ليهم نفس السرعة بالظبط، وزي ما اتفقنا في الـ HLFET بنعتبر الكوست "
+        "بتاعه نقل الداتا بينهم بصفر. ولو جمعنا أوقات الـ 9 تاسكات دول كلهم هنلاقيهم 32 لو اشتغلوا ورا بعض على بروسيسور واحد.. "
+        "هدفنا بقى نشوف إزاي هنقلل الـ 32 دي لأقصى حاجه ممكنه."
     )
     slides.append(s1)
 
@@ -95,9 +100,19 @@ def build_part_04(prs) -> list:
         transition="cover_left",
     )
     s2.notes_slide.notes_text_frame.text = (
-        "Watch the bottom-up traversal starting at exit T9(2). Moving up: T8 gets 5, T7 gets 6. "
-        "At layer 3, T6 gets 8 and T5 gets 11. At layer 2, T3 and T4 both evaluate to 11 — creating a live tie — "
-        "while T2 reaches 15 because it feeds T5. Finally entry T1 gets 17, revealing the critical path in bright white and cyan."
+        "2️⃣ السلايد التانية (Slide 14) — حساب الـ b-level من تحت لفوق\n\n"
+        "عشان نبدأ Phase 1، أول حاجة بنعملها إننا نحسب الـ Static b-level لكل تاسك.. وبما إن الـ b-level بيقيس أطول باث متبقي "
+        "لحد نهاية البرنامج، فإحنا بنبدأ الحساب من تحت لفوق (Bottom-Up).\n\n"
+        "نبص تحت خالص عند T9: مفيش أي تاسك بعدها، فالـ b-level بتاعها هو وقتها بس، يعني بـ 2.\n\n"
+        "نطلع خطوة لفوق لـ T8 و T7، والاتنين بيسلموا T9: فـ T8 وقتها 3 + 2 تبقى 5، و T7 وقتها 4 + 2 تبقى 6.\n\n"
+        "نطلع للمستوى اللي بعده عند T6 و T5، والاتنين بيسلموا T8 اللي جايبة 5: فـ T6 تاخد 3 + 5 تبقى 8، و T5 تاخد 6 + 5 تبقى 11.\n\n"
+        "نركز بقى في المستوى التاني بتاع التفرع:\n"
+        "• عندنا T4 بتسلم T7 بس، فتاخد 5 + 6 تبقى 11.\n"
+        "• طب T3؟ طالع منها سهمين، واحد رايح لـ T6 بـ 8، والتاني رايح لـ T7 بـ 6.. في الحالة دي بناخد الـ Max يعني السكة الأطول "
+        "اللي هي 8، ونجمع عليها وقت T3 اللي هو 3، فتطلع برضه بـ 11! وهنا نلاحظ إن حصل تعادل .\n"
+        "• أما T2 فطالع منها سهمين لـ 11 و 8، فتاخد الكبير 11 زائد وقتها 4 تطلع بـ 15، لأنها شايلة وراها تاسك تقيلة هي T5.\n\n"
+        "وأخيراً فوق خالص عند T1، تاخد أكبر فرع تحتها اللي هو 15 زائد وقتها 2، فتدينا 17.. وبكده بقا معانا أطول مسار في الجراف "
+        "باللون الأبيض واللبني."
     )
     slides.append(s2)
 
@@ -118,9 +133,16 @@ def build_part_04(prs) -> list:
         transition="cover_up",
     )
     s3.notes_slide.notes_text_frame.text = (
-        "Here is our final priority ordering ready for Phase 2. Two key takeaways: first, T2 beats heavier T4 "
-        "thanks to look-ahead; second, the critical path T1->T2->T5->T8->T9 sets a hard lower bound T_inf = 17. "
-        "Now Omar Fawzy will execute Phase 2 and build the Gantt chart."
+        "3️⃣ السلايد التالتة (Slide 15) — الأولويات والمسار الحرج وتسليم المايك\n\n"
+        "لما نرتب المهام تنازلياً من الكبير للصغير، بيطلع معانا الـ Priority Queue النهائي ، ومنه بنطلع بـ 3 ملاحظات مهمة جداً:\n\n"
+        "• أول ملاحظة: بصوا على T2 و T4.. رغم إن T2 وقتها 4 بس و T4 أتقل منها ووقتها 5، إلا إن الـ HLFET خلى T2 أهم وأداها أولوية "
+        "15 مقابل 11 لـ T4.. ليه؟ لأنه بص لقدام ولقط إن ورا T2 سلسلة أتقل بكتير، فلو أخرناها البرنامج كله هيتعطل.\n\n"
+        "• تاني ملاحظة: عندنا تعادل ثلاثي  بين T3 و T4 و T5.. ولما T1 تخلص في البداية، T3 و T4 هيفتحوا مع بعض في نفس اللحظة بنفس "
+        "الأولوية 11، فبنكسر التعادل أو الـ Tie-breaking بقاعدة ثابتة وهي إن التاسك صاحبة الـ ID الأصغر تدخل الأول، يعني T3 قبل T4.\n\n"
+        "• تالت وأهم ملاحظة: إن الـ Critical Path بتاعنا اللي هو T1 بعدين T2 بعدين T5 ثم T8 ثم T9 مجموعه 17 وحدة زمنية.. والـ 17 "
+        "دي هي الحد الأدنى النظري اللي مستحيل أي خوارزمية تنزل تحته حتى لو جبنا عدد لا نهائي من البروسيسورز، لأن الخمس مهام دول "
+        "معتمدين على بعض ورا بعض.\n\n"
+        "دلوقتي هيكمل زميلي عمر عشان ياخد الترتيب ده وينفذ بيه Phase 2 ويرسم الـ Gantt Chart."
     )
     slides.append(s3)
 
