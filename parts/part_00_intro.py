@@ -6,7 +6,7 @@ from core.layouts import L01_cover, L02_toc_roadmap, L03_cinematic_banner
 
 TEAM_NAMES = [
     "Omar Abdelsalam Afifi",
-    "Amr Abdelazeem Saeed (Lead)",
+    "Amr Abdelazeem Saeed",
     "Ahmed Hassan Mostafa",
     "Omar Mounir Arafa",
     "Omar Mohamed Fawzy",
@@ -17,7 +17,7 @@ TEAM_NAMES = [
 
 ROADMAP_ITEMS = [
     ("01", "Problem & DAG Model", "Omar Abdelsalam"),
-    ("02", "HLFET & Static b-level", "Amr Abdelazeem (Lead)"),
+    ("02", "HLFET & Static b-level", "Amr Abdelazeem"),
     ("03", "Algorithm & Complexity", "Ahmed Hassan"),
     ("04", "Example A: DAG & b-level", "Omar Mounir Arafa"),
     ("05", "Example B: Gantt & KPIs", "Omar Mohamed Fawzy"),
