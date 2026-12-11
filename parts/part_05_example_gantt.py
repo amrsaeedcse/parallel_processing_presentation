@@ -7,14 +7,36 @@ All numbers locked to AGENTS.md Section 6.1 (Single Source of Truth).
 
 from __future__ import annotations
 
+import re
+
+from pptx.enum.text import PP_ALIGN
+
 from core.layouts import L10_gantt_stage, L12_comparison_table, L13_metric_rings
+
+_LRE = "\u202A"
+_RLE = "\u202B"
+_PDF = "\u202C"
+
+# Match Latin/numeric/math spans (equations, arrows, underscored identifiers, T∞) to isolate as LTR inside RTL lines
+_LTR_SPAN_RE = re.compile(
+    r"[A-Za-z0-9][A-Za-z0-9_.\-/:%∞]*(?:(?:\s*(?:->|=|/|\bx\b)\s*|\s+)[A-Za-z0-9][A-Za-z0-9_.\-/:%∞]*)*"
+)
 
 
 def _set_rtl_notes(slide, text: str) -> None:
-    """Write Arabic/bilingual speaker notes with proper RTL paragraph direction."""
+    """Write Arabic/bilingual speaker notes with proper RTL direction, right alignment, and Unicode bidi controls."""
+    formatted_lines = []
+    for line in text.split("\n"):
+        if line.strip():
+            isolated = _LTR_SPAN_RE.sub(lambda m: f"{_LRE}{m.group(0)}{_PDF}", line)
+            formatted_lines.append(f"{_RLE}{isolated}{_PDF}")
+        else:
+            formatted_lines.append("")
+
     tf = slide.notes_slide.notes_text_frame
-    tf.text = text
+    tf.text = "\n".join(formatted_lines)
     for p in tf.paragraphs:
+        p.alignment = PP_ALIGN.RIGHT
         p._p.get_or_add_pPr().set("rtl", "1")
 
 # Exact verified HLFET schedule on Canonical 9-Task DAG (AGENTS.md Section 6.1)
