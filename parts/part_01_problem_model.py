@@ -2,9 +2,9 @@
 
 Owner: Omar Abdelsalam Abdelfattah Mohamed Afifi
 Slides: 3 (Target: 3, Hard Cap: 4)
-  - Slide 1: What is Parallel DAG Scheduling? (Problem Context Banner + 3 High-Contrast Challenge Cards)
-  - Slide 2: OS vs. DAG Scheduling (High-Contrast White vs. Teal Split)
-  - Slide 3: System Model & Two-Phase List Scheduling (Inputs White Card -> Two-Phase Engine Architecture)
+  - Slide 1: What is Parallel DAG Scheduling? (Plain-English DAG Definition + 3 Clear Pillars)
+  - Slide 2: OS vs. DAG Scheduling (True 4-Row Head-to-Head White vs. Teal Comparison)
+  - Slide 3: System Model & Two-Phase List Scheduling (Inputs White Card -> Two-Phase Engine w/ Crisp Vector Arrows)
 """
 
 from __future__ import annotations
@@ -15,12 +15,12 @@ from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Pt
 
 from core.animations import SlideAnimator
-from core.layouts import L06_white_teal_split
 from core.theme import (
     FONT_BODY,
     FONT_BODY_REG,
     FONT_TITLE,
     MARGIN_X,
+    add_arrow_connector,
     add_blank_slide,
     add_card,
     add_footer,
@@ -95,7 +95,7 @@ def _set_rtl_notes(slide, blocks: list[tuple[str, bool]]) -> None:
 
 
 def _build_slide1_problem_context(prs):
-    """Slide 1: Clear executive framing of Parallel DAG Scheduling (zero empty number circles)."""
+    """Slide 1: Crystal-clear DAG definition + 3 plain-English pillars (zero cryptic jargon)."""
     slide = add_blank_slide(prs, bg="OBSIDIAN")
     add_motif(slide, "circuit_pcb", left=0.0, top=2.10, width=20.0, opacity=0.14, obj_name="P1BgCircuit")
     hdr = add_template_header(
@@ -103,62 +103,62 @@ def _build_slide1_problem_context(prs):
         "WHAT IS PARALLEL",
         "DAG SCHEDULING?",
         part_tag="PART 01  ·  OMAR ABDELSALAM",
-        subtitle="Coordinating dependent subtasks of one heavy application across multiple processor cores",
+        subtitle="Breaking one heavy program into dependent subtasks and mapping them onto multiple cores",
     )
     add_footer(slide, right_text="PART 01  ·  OMAR ABDELSALAM")
 
-    # Top context banner explaining the real-world problem in plain English
+    # Top definition banner explicitly spelling out DAG = Directed Acyclic Graph
     banner = add_card(
-        slide, MARGIN_X, 2.25, 17.80, 1.52,
-        fill="OBSIDIAN", border="CYBER_TEAL", border_width=1.4, radius=0.04, name="P1ProblemBanner",
+        slide, MARGIN_X, 2.24, 17.80, 1.56,
+        fill="OBSIDIAN", border="CYBER_TEAL", border_width=1.5, radius=0.04, name="P1DagDefBanner",
     )
     banner_bar = add_card(
-        slide, MARGIN_X + 0.02, 2.27, 0.14, 1.48,
+        slide, MARGIN_X + 0.02, 2.26, 0.14, 1.52,
         fill="NEON_CYAN", border=None, border_width=0, radius=0.0, name="P1BannerBar",
     )
     banner_lbl = add_textbox(
-        slide, MARGIN_X + 0.42, 2.40, 17.0, 0.38,
-        text="THE CORE PROBLEM",
-        font_size=13.0, bold=True, color="NEON_CYAN", font_name=FONT_TITLE, char_spacing=240, name="P1BannerKicker",
+        slide, MARGIN_X + 0.42, 2.38, 17.0, 0.40,
+        text="WHAT DOES DAG MEAN?   —   DIRECTED ACYCLIC GRAPH",
+        font_size=13.5, bold=True, color="NEON_CYAN", font_name=FONT_TITLE, char_spacing=200, name="P1BannerKicker",
     )
     banner_txt = add_textbox(
-        slide, MARGIN_X + 0.42, 2.78, 17.0, 0.88,
+        slide, MARGIN_X + 0.42, 2.80, 17.0, 0.88,
         text=(
-            "A heavy program — such as an image pipeline or scientific simulation — is divided into smaller subtasks "
-            "linked by dependencies. Scheduling decides which processor runs each subtask, and in what exact order."
+            "A DAG models one parallel program as subtasks (nodes) connected by one-way arrows (dependencies). "
+            "\"Acyclic\" means there are no loops — execution always flows forward cleanly from start to finish."
         ),
         font_size=16.5, color="WHITE", font_name=FONT_BODY, line_spacing=1.28, name="P1BannerBody",
     )
 
-    # 3 crisp, high-contrast executive cards (White / Obsidian-Teal / Solid Cyber Teal — matching template language)
+    # 3 crisp, plain-English cards answering: What is the rule? What is the goal? Why do we need a smart algorithm?
     card_specs = [
         (
             "LIGHT_CARD", None, 0,
-            "PRIMARY GOAL", "OBSIDIAN", "NEON_CYAN",
-            "Minimize Total Makespan", "INK_DARK",
+            "1. THE RULE", "OBSIDIAN", "NEON_CYAN",
+            "Respect Dependencies", "INK_DARK",
             (
-                "Finish the entire parallel application in the shortest possible total time — from the first "
-                "task's start to the final task's completion — while keeping all cores busy with minimal idle gaps."
+                "Subtasks depend on results from earlier stages. A task cannot start until every parent pointing "
+                "to it finishes — while independent branches can run in parallel on separate cores."
             ),
             "INK_DARK",
         ),
         (
             "OBSIDIAN", "CYBER_TEAL", 1.8,
-            "KEY CONSTRAINT", "CYBER_TEAL", "INK_DARK",
-            "Respect Task Dependencies", "WHITE",
+            "2. THE GOAL", "CYBER_TEAL", "INK_DARK",
+            "Minimize Makespan", "WHITE",
             (
-                "Subtasks cannot run in arbitrary order. Because later stages need outputs produced by earlier "
-                "stages, a task can only begin after every predecessor it depends on has completely finished."
+                "Makespan is the total time from the very first task's start until the final task finishes. "
+                "Good scheduling keeps all cores busy together so the whole program finishes as fast as possible."
             ),
             "TEXT_SOFT",
         ),
         (
             "CYBER_TEAL", None, 0,
-            "WHY HEURISTICS?", "OBSIDIAN", "WHITE",
-            "NP-Complete Challenge", "INK_DARK",
+            "3. WHY SMART RULES?", "OBSIDIAN", "WHITE",
+            "Too Hard to Brute-Force", "INK_DARK",
             (
-                "Finding the mathematically optimal schedule on two or more processors is NP-complete. "
-                "Testing every possible ordering is infeasible, so practical systems rely on fast heuristics."
+                "Finding the mathematically perfect schedule on two or more cores is NP-Complete — the number "
+                "of combinations explodes, so real systems rely on fast, smart heuristics instead of trying every option."
             ),
             "INK_DARK",
         ),
@@ -176,22 +176,22 @@ def _build_slide1_problem_context(prs):
             fill=fill, border=bord, border_width=bw, radius=0.05, name=f"P1GoalCard_{idx+1}",
         )
         c_pill = add_pill(
-            slide, cx + 0.42, cy + 0.45, 2.35, 0.46,
+            slide, cx + 0.42, cy + 0.45, 2.65, 0.46,
             text=tag, fill=tag_fill, border=None, text_color=tag_col,
             font_size=12.0, name=f"P1GoalTag_{idx+1}",
         )
         c_title = add_textbox(
-            slide, cx + 0.42, cy + 1.18, card_w - 0.84, 0.96,
+            slide, cx + 0.42, cy + 1.18, card_w - 0.84, 0.88,
             text=title, font_size=24.0, bold=True, color=title_col,
             font_name=FONT_TITLE, line_spacing=1.15, name=f"P1GoalTitle_{idx+1}",
         )
         div_col = "CYBER_TEAL" if fill == "LIGHT_CARD" else ("OBSIDIAN" if fill == "CYBER_TEAL" else "CYBER_TEAL")
         c_rule = add_hairline(
-            slide, cx + 0.42, cy + 2.28, cx + card_w - 0.42, cy + 2.28,
+            slide, cx + 0.42, cy + 2.22, cx + card_w - 0.42, cy + 2.22,
             color=div_col, width_pt=1.5, name=f"P1GoalRule_{idx+1}",
         )
         c_body = add_textbox(
-            slide, cx + 0.42, cy + 2.54, card_w - 0.84, 2.75,
+            slide, cx + 0.42, cy + 2.50, card_w - 0.84, 2.85,
             text=body, font_size=16.0, color=body_col,
             font_name=FONT_BODY_REG, line_spacing=1.36, name=f"P1GoalBody_{idx+1}",
         )
@@ -206,6 +206,146 @@ def _build_slide1_problem_context(prs):
     for idx, grp in enumerate(card_shapes):
         anim.fly_in(grp[0], direction="bottom", trigger="with_previous", duration_ms=300, delay_ms=240 + idx * 120)
         anim.wave(grp[1:], effect="fade", duration_ms=220, step_ms=35, start_delay_ms=340 + idx * 120)
+    anim.apply()
+    return slide
+
+
+def _build_slide2_os_vs_dag(prs):
+    """Slide 2: True 4-Row Head-to-Head Comparison (OS CPU Schedulers vs. Parallel DAG Scheduling)."""
+    slide = add_blank_slide(prs, bg="OBSIDIAN")
+    add_motif(slide, "wave_mesh", left=10.0, top=1.6, width=10.5, opacity=0.22, obj_name="P1CmpWave")
+    hdr = add_template_header(
+        slide,
+        "OS vs. DAG",
+        "SCHEDULING",
+        part_tag="PART 01  ·  OMAR ABDELSALAM",
+        subtitle="Why parallel task scheduling is fundamentally different from OS schedulers like Round Robin",
+    )
+    add_footer(slide, right_text="PART 01  ·  OMAR ABDELSALAM")
+
+    # Column geometry: Criteria rail (left) | Crisp White Card (OS) | VS badge | Solid Teal Card (Parallel DAG)
+    crit_x = MARGIN_X
+    crit_w = 2.65
+    os_x = crit_x + crit_w + 0.35
+    col_w = 6.95
+    vs_x = os_x + col_w + 0.15
+    dag_x = vs_x + 0.75
+
+    top_y = 2.28
+    card_h = 7.72
+
+    # Two high-contrast comparison cards
+    os_card = add_card(
+        slide, os_x, top_y, col_w, card_h,
+        fill="LIGHT_CARD", border=None, border_width=0, radius=0.05, name="P1OsCmpCard",
+    )
+    dag_card = add_card(
+        slide, dag_x, top_y, col_w, card_h,
+        fill="CYBER_TEAL", border=None, border_width=0, radius=0.05, name="P1DagCmpCard",
+    )
+
+    # Column Headers
+    os_hdr = add_textbox(
+        slide, os_x + 0.38, top_y + 0.32, col_w - 0.76, 0.56,
+        text="OS CPU SCHEDULERS (RR / SJF)",
+        font_size=20.0, bold=True, color="CYBER_TEAL", font_name=FONT_TITLE, name="P1OsHdr",
+    )
+    dag_hdr = add_textbox(
+        slide, dag_x + 0.38, top_y + 0.32, col_w - 0.76, 0.56,
+        text="PARALLEL DAG SCHEDULING",
+        font_size=20.0, bold=True, color="INK_DARK", font_name=FONT_TITLE, name="P1DagHdr",
+    )
+    vs_badge = add_pill(
+        slide, vs_x - 0.04, top_y + 0.34, 0.68, 0.48,
+        text="VS", fill="OBSIDIAN", border="NEON_CYAN", text_color="NEON_CYAN",
+        font_size=14.0, name="P1VsBadge",
+    )
+
+    # 4 Strictly Aligned Comparison Rows
+    rows = [
+        (
+            "TASK TYPE",
+            "Independent Processes",
+            "Unrelated apps & threads with no shared dependency graph.",
+            "Dependent Subtasks",
+            "Interconnected stages of ONE parallel program (a DAG).",
+        ),
+        (
+            "WHEN DECIDED",
+            "Dynamic (At Runtime)",
+            "Tasks arrive unpredictably while the system is running.",
+            "Static (Before Launch)",
+            "The task graph and estimated runtimes are known upfront.",
+        ),
+        (
+            "EXECUTION",
+            "Preemptive (Time-Sliced)",
+            "Interrupts and switches tasks frequently, paying context-switch cost.",
+            "Non-Preemptive",
+            "Each task runs straight to completion on its assigned core.",
+        ),
+        (
+            "PRIMARY GOAL",
+            "Fairness & Responsiveness",
+            "Give every user program a fair share of CPU time quickly.",
+            "Minimize Total Makespan",
+            "Finish the entire parallel application in the shortest total time.",
+        ),
+    ]
+
+    row_shapes = []
+    row_y0 = top_y + 1.12
+    row_h = 1.60
+    for idx, (crit, os_t, os_d, dag_t, dag_d) in enumerate(rows):
+        ry = row_y0 + idx * row_h
+
+        # Horizontal dividers inside both cards
+        div_os = add_hairline(
+            slide, os_x + 0.38, ry - 0.08, os_x + col_w - 0.38, ry - 0.08,
+            color="CYBER_TEAL", width_pt=1.2, name=f"P1CmpDivOs_{idx+1}",
+        )
+        div_dag = add_hairline(
+            slide, dag_x + 0.38, ry - 0.08, dag_x + col_w - 0.38, ry - 0.08,
+            color="OBSIDIAN", width_pt=1.2, name=f"P1CmpDivDag_{idx+1}",
+        )
+
+        # Left criterion label pill
+        c_pill = add_pill(
+            slide, crit_x, ry + 0.34, crit_w, 0.54,
+            text=crit, fill="OBSIDIAN", border="CYBER_TEAL", text_color="NEON_CYAN",
+            font_size=13.0, name=f"P1CritPill_{idx+1}",
+        )
+
+        # OS side cell
+        os_tb_t = add_textbox(
+            slide, os_x + 0.38, ry + 0.08, col_w - 0.76, 0.42,
+            text=os_t, font_size=18.5, bold=True, color="INK_DARK", font_name=FONT_TITLE, name=f"P1OsRowT_{idx+1}",
+        )
+        os_tb_d = add_textbox(
+            slide, os_x + 0.38, ry + 0.52, col_w - 0.76, 0.88,
+            text=os_d, font_size=14.5, color="INK_DARK", font_name=FONT_BODY_REG, line_spacing=1.22, name=f"P1OsRowD_{idx+1}",
+        )
+
+        # DAG side cell
+        dag_tb_t = add_textbox(
+            slide, dag_x + 0.38, ry + 0.08, col_w - 0.76, 0.42,
+            text=dag_t, font_size=18.5, bold=True, color="INK_DARK", font_name=FONT_TITLE, name=f"P1DagRowT_{idx+1}",
+        )
+        dag_tb_d = add_textbox(
+            slide, dag_x + 0.38, ry + 0.52, col_w - 0.76, 0.88,
+            text=dag_d, font_size=14.5, color="INK_DARK", font_name=FONT_BODY_REG, line_spacing=1.22, name=f"P1DagRowD_{idx+1}",
+        )
+        row_shapes.append([div_os, div_dag, c_pill, os_tb_t, os_tb_d, dag_tb_t, dag_tb_d])
+
+    anim = SlideAnimator(slide, transition="cover_left", transition_speed="med")
+    anim.type_fade(hdr[0], trigger="on_load", duration_ms=200, letter_pct=11000)
+    anim.fly_in(os_card, direction="left", trigger="with_previous", duration_ms=300, delay_ms=80)
+    anim.fly_in(dag_card, direction="right", trigger="with_previous", duration_ms=300, delay_ms=140)
+    anim.fade_in(os_hdr, trigger="with_previous", duration_ms=220, delay_ms=200)
+    anim.zoom_in(vs_badge, trigger="with_previous", duration_ms=220, delay_ms=220)
+    anim.fade_in(dag_hdr, trigger="with_previous", duration_ms=220, delay_ms=240)
+    for idx, grp in enumerate(row_shapes):
+        anim.wave(grp, effect="fade", duration_ms=220, step_ms=22, start_delay_ms=300 + idx * 110)
     anim.apply()
     return slide
 
@@ -268,16 +408,18 @@ def _build_slide3_system_model(prs):
         )
         in_shapes.extend([h_tb, b_tb])
 
-    # Center Connector Arrow (Inputs -> Engine)
-    mid_arr = add_textbox(
-        slide, lx + lw + 0.10, 5.48, 0.85, 0.95,
-        text="→", font_size=44.0, bold=True, color="NEON_CYAN",
-        font_name=FONT_TITLE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, name="P1FlowRightArrow",
+    # Center Bold Vector Arrow Connector (Inputs -> Engine)
+    mid_arr = add_arrow_connector(
+        slide,
+        lx + lw + 0.14, 5.95,
+        lx + lw + 0.96, 5.95,
+        color="NEON_CYAN", width_pt=3.6, alpha_pct=100.0,
+        name="P1FlowRightArrow",
     )
 
     # Right: Two-Phase List Scheduling Engine
-    rx = lx + lw + 1.05
-    rw = 17.80 - (lw + 1.05)
+    rx = lx + lw + 1.12
+    rw = 17.80 - (lw + 1.12)
     eng_lbl = add_textbox(
         slide, rx, 2.22, rw, 0.44,
         text="TWO-PHASE LIST SCHEDULING PARADIGM",
@@ -286,57 +428,59 @@ def _build_slide3_system_model(prs):
 
     # Phase 1 Box (Highlighted Solid Cyber Teal — hands off straight to Part 02!)
     p1_box = add_card(
-        slide, rx, 2.82, rw, 2.75,
+        slide, rx, 2.82, rw, 2.70,
         fill="CYBER_TEAL", border=None, border_width=0, radius=0.05, name="P1Phase1Box",
     )
     p1_pill = add_pill(
-        slide, rx + 0.42, 3.12, 3.45, 0.46,
+        slide, rx + 0.42, 3.10, 3.45, 0.46,
         text="PHASE 1  ·  PRIORITY RANKING",
         fill="OBSIDIAN", border=None, text_color="NEON_CYAN", font_size=12.0, name="P1Phase1Pill",
     )
     p1_title = add_textbox(
-        slide, rx + 0.42, 3.74, rw - 0.84, 0.52,
+        slide, rx + 0.42, 3.70, rw - 0.84, 0.52,
         text="Rank Every Task by Priority",
         font_size=22.0, bold=True, color="INK_DARK", font_name=FONT_TITLE, name="P1Phase1Title",
     )
     p1_body = add_textbox(
-        slide, rx + 0.42, 4.30, rw - 0.84, 1.12,
+        slide, rx + 0.42, 4.26, rw - 0.84, 1.12,
         text="Score every subtask in the graph so the most critical, bottleneck-clearing tasks are always selected before less urgent work.",
         font_size=15.2, color="INK_DARK", font_name=FONT_BODY_REG, line_spacing=1.30, name="P1Phase1Body",
     )
 
-    # Down Arrow (Phase 1 -> Phase 2)
-    down_arr = add_textbox(
-        slide, rx, 5.64, rw, 0.54,
-        text="↓", font_size=32.0, bold=True, color="NEON_CYAN",
-        font_name=FONT_TITLE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, name="P1FlowDownArrow",
+    # Bold Vector Down Arrow Connector (Phase 1 -> Phase 2)
+    down_arr = add_arrow_connector(
+        slide,
+        rx + rw / 2.0, 5.62,
+        rx + rw / 2.0, 6.20,
+        color="NEON_CYAN", width_pt=3.6, alpha_pct=100.0,
+        name="P1FlowDownArrow",
     )
 
     # Phase 2 Box (Obsidian + Cyber Teal Border)
     p2_box = add_card(
-        slide, rx, 6.24, rw, 2.68,
+        slide, rx, 6.30, rw, 2.64,
         fill="OBSIDIAN", border="CYBER_TEAL", border_width=1.8, radius=0.05, name="P1Phase2Box",
     )
     p2_pill = add_pill(
-        slide, rx + 0.42, 6.54, 3.55, 0.46,
+        slide, rx + 0.42, 6.58, 3.55, 0.46,
         text="PHASE 2  ·  PROCESSOR MAPPING",
         fill="CYBER_TEAL", border=None, text_color="INK_DARK", font_size=12.0, name="P1Phase2Pill",
     )
     p2_title = add_textbox(
-        slide, rx + 0.42, 7.16, rw - 0.84, 0.52,
+        slide, rx + 0.42, 7.18, rw - 0.84, 0.52,
         text="Map Ready Tasks to Free Cores",
         font_size=22.0, bold=True, color="WHITE", font_name=FONT_TITLE, name="P1Phase2Title",
     )
     p2_body = add_textbox(
-        slide, rx + 0.42, 7.72, rw - 0.84, 1.08,
+        slide, rx + 0.42, 7.74, rw - 0.84, 1.08,
         text="Once a task's parents finish, it enters the Ready List. Repeatedly take the highest-ranked ready task and assign it to the earliest free core.",
         font_size=15.2, color="TEXT_SOFT", font_name=FONT_BODY_REG, line_spacing=1.30, name="P1Phase2Body",
     )
 
     # Crisp Handoff Banner right under Phase 2 -> sets up Part 02!
-    hand_rule = add_hairline(slide, rx, 9.18, rx + rw, 9.18, color="NEON_CYAN", width_pt=1.5, name="P1HandRule")
+    hand_rule = add_hairline(slide, rx, 9.20, rx + rw, 9.20, color="NEON_CYAN", width_pt=1.5, name="P1HandRule")
     hand_txt = add_textbox(
-        slide, rx, 9.32, rw, 0.72,
+        slide, rx, 9.34, rw, 0.72,
         text="Every list scheduler shares Phase 2 — the real question is Phase 1: how should we compute task priorities?",
         font_size=15.5, bold=True, color="WHITE", font_name=FONT_BODY, line_spacing=1.24, name="P1HandTxt",
     )
@@ -345,11 +489,11 @@ def _build_slide3_system_model(prs):
     anim.type_fade(hdr[0], trigger="on_load", duration_ms=200, letter_pct=11000)
     anim.fly_in(in_card, direction="left", trigger="with_previous", duration_ms=320, delay_ms=100)
     anim.wave(in_shapes, effect="fade", duration_ms=200, step_ms=30, start_delay_ms=220)
-    anim.zoom_in(mid_arr, trigger="with_previous", duration_ms=240, delay_ms=340)
+    anim.wipe_in(mid_arr, direction="right", trigger="with_previous", duration_ms=240, delay_ms=340)
     anim.fade_in(eng_lbl, trigger="with_previous", duration_ms=220, delay_ms=360)
     anim.fly_in(p1_box, direction="right", trigger="with_previous", duration_ms=300, delay_ms=420)
     anim.wave([p1_pill, p1_title, p1_body], effect="fade", duration_ms=200, step_ms=40, start_delay_ms=520)
-    anim.zoom_in(down_arr, trigger="with_previous", duration_ms=220, delay_ms=600)
+    anim.wipe_in(down_arr, direction="down", trigger="with_previous", duration_ms=220, delay_ms=600)
     anim.fly_in(p2_box, direction="right", trigger="with_previous", duration_ms=300, delay_ms=640)
     anim.wave([p2_pill, p2_title, p2_body], effect="fade", duration_ms=200, step_ms=40, start_delay_ms=740)
     anim.wipe_in(hand_rule, direction="right", trigger="with_previous", duration_ms=260, delay_ms=820)
@@ -361,56 +505,33 @@ def _build_slide3_system_model(prs):
 def build_part_01(prs) -> list:
     slides = []
 
-    # Slide 1: Problem Context Banner + 3 High-Contrast Challenge Cards
+    # Slide 1: Clear DAG Definition + 3 Plain-English Pillars
     s1 = _build_slide1_problem_context(prs)
     _set_rtl_notes(s1, [
-        ("المقدمة (إيه هي المشكلة أصلاً؟)", True),
-        ("لما يكون عندي برنامج تقيل زي معالجة صور أو محاكاة علمية، بنقسمه لمجموعة subtasks مرتبطة ببعض، والجدولة (Scheduling) هي القرار اللي بيحدد أنهي Core هيشغل أنهي تاسك وبأنهي ترتيب.", False),
-        ("1. Minimize Total Makespan (الهدف الأساسي)", True),
-        ("عاوزين البرنامج كله يخلص في أقل وقت إجمالي ممكن — من لحظة بداية أول تاسك لحد ما آخر تاسك تخلص — ونحافظ على الكورز شغالة بأقل وقت فاضي.", False),
-        ("2. Respect Task Dependencies (القيد الأساسي)", True),
-        ("التاسكات هنا مينفعش تشتغل بأي ترتيب عشوائي؛ لأن فيه مراحل بتحتاج ناتج مراحل قبلها، فالتاسك متبدأش غير لما كل اللي قبلها يخلصوا.", False),
-        ("3. NP-Complete Challenge (ليه بنحتاج Heuristics؟)", True),
-        ("إيجاد الحل المثالي رياضياً على 2 Cores أو أكتر مسألة NP-Complete — يعني تجربة كل الاحتمالات مستحيلة عملياً، فبنلجأ لـ heuristics سريعة وذكية.", False),
+        ("أول حاجة: يعني إيه كلمة DAG أصلاً؟", True),
+        ("كلمة DAG اختصار لـ Directed Acyclic Graph — يعني رسم بياني موجه بدون حلقات. بنحوّل فيه البرنامج التقيل لـ subtasks (نودز) مرتبطة بأسهم اتجاه واحد (اعتماديات)، ومفيش loops عشان الشغل يمشي لقدام دايماً وميحصلش deadlock.", False),
+        ("1. القاعدة (Respect Dependencies)", True),
+        ("التاسك مبتشتغلش عشوائي — لازم تستنى كل التاسكات اللي السهم جاي منها يخلصوا، بينما الفروع المستقلة تقدر تشتغل Parallel على كورز مختلفة في نفس الوقت.", False),
+        ("2. الهدف (Minimize Makespan)", True),
+        ("الـ Makespan هو إجمالي الوقت من أول ما أول تاسك تبدأ لحد ما آخر تاسك تخلص — وهدفنا نخلي الوقت ده أقل ما يمكن.", False),
+        ("3. ليه محتاجين خوارزمية ذكية (NP-Complete)؟", True),
+        ("على 2 Cores أو أكتر، عدد الطرق الممكنة لترتيب التاسكات ضخم جداً (مسألة NP-Complete)، فمستحيل نجرّب كل الاحتمالات — عشان كده بنستخدم heuristics سريعة وذكية.", False),
     ])
     slides.append(s1)
 
-    # Slide 2: Template Slide 6 — High-Contrast White vs Teal Split (OS vs DAG Scheduling)
-    s2 = L06_white_teal_split(
-        prs,
-        right_title_line1="OS vs. DAG",
-        right_title_line2="SCHEDULING",
-        right_summary=(
-            "Don't confuse parallel task scheduling with OS CPU schedulers like Round Robin — "
-            "they solve opposite problems at different layers."
-        ),
-        white_top=(
-            "OS Schedulers (RR / SJF)",
-            "Manage independent processes and threads dynamically at runtime with no dependency graph.",
-        ),
-        white_bottom=(
-            "Preemptive & Fair",
-            "Time-slice CPU cores for fairness and user responsiveness, paying context-switch overhead.",
-        ),
-        teal_top=(
-            "Parallel DAG Scheduling",
-            "Schedules dependent subtasks of ONE parallel program using its known task graph.",
-        ),
-        teal_bottom=(
-            "Non-Preemptive & Fast",
-            "Runs each subtask to completion on its assigned core to minimize total Makespan.",
-        ),
-        part_tag="PART 01  ·  OMAR ABDELSALAM",
-        footer_right="PART 01  ·  OMAR ABDELSALAM",
-        transition="cover_left",
-    )
+    # Slide 2: True 4-Row Head-to-Head Comparison (OS vs. DAG Scheduling)
+    s2 = _build_slide2_os_vs_dag(prs)
     _set_rtl_notes(s2, [
-        ("نقطة تمييز مهمة قدام الدكتورة", True),
-        ("ناس كتير بتفتكر إن الجدولة هنا شبه Round Robin أو SJF بتوع الـ Operating System — بس الفرق جوهري جداً.", False),
-        ("OS Schedulers (RR / SJF)", True),
-        ("بتدير برامج مستقلة ملهاش علاقة ببعض بتوصل وقت التشغيل (Dynamic)، وبتشتغل Preemptive يعني تقطع البروسيس وتبدّل بينهم عشان العدالة وسرعة الاستجابة.", False),
-        ("Parallel DAG Scheduling", True),
-        ("بتدير أجزاء معتمدة على بعض لبرنامج واحد بس، وبتشتغل Non-Preemptive — التاسك بتخش على الـ Core وتكمل للآخر من غير تقطيع عشان نقلّل إجمالي وقت البرنامج (Makespan).", False),
+        ("مقارنة مباشرة: OS Schedulers vs. Parallel DAG Scheduling", True),
+        ("عشان منخلطش بين موضوعنا وبين الـ OS زي Round Robin و SJF، بصوا على الـ 4 فروق المباشرة دول:", False),
+        ("1. نوع التاسكات (Task Type)", True),
+        ("الـ OS بيدير برامج مستقلة ملهاش علاقة ببعض؛ إنما في الـ Parallel DAG بندير subtasks معتمدة على بعض لبرنامج واحد بس.", False),
+        ("2. توقيت القرار (When Decided)", True),
+        ("الـ OS شغال Dynamic وقت التشغيل لأن البرامج بتيجي فجأة؛ إنما هنا شغالين Static قبل التشغيل لأن الـ DAG وأوقات التاسكات معروفة مسبقاً.", False),
+        ("3. طريقة التنفيذ (Execution)", True),
+        ("الـ OS شغال Preemptive (يقطع ويبدّل عشان العدالة وبيدفع context switch)؛ إنما هنا Non-Preemptive (التاسك بتكمل للآخر على الـ Core بتاعها).", False),
+        ("4. الهدف الأساسي (Primary Goal)", True),
+        ("الـ OS هدفه العدالة وسرعة الاستجابة؛ إنما هدفنا الوحيد هنا تقليل إجمالي وقت البرنامج (Makespan).", False),
     ])
     slides.append(s2)
 
