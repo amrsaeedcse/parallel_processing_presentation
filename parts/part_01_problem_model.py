@@ -2,37 +2,19 @@
 
 Owner: Omar Abdelsalam Abdelfattah Mohamed Afifi
 Slides: 3 (Target: 3, Hard Cap: 4)
-  - Slide 1: What is Parallel DAG Scheduling? (4 core pillars on Circuit PCB)
-  - Slide 2: OS vs. DAG Scheduling (High-contrast White vs. Teal Split)
-  - Slide 3: System Model & Two-Phase List Scheduling (3 clean pillars + live 4-node DAG visual)
+  - Slide 1: What is Parallel DAG Scheduling? (Circuit PCB + 4 Floating Pillars)
+  - Slide 2: OS vs. DAG Scheduling (High-Contrast White vs. Teal Split)
+  - Slide 3: System Model & Two-Phase List Scheduling (3D Gear + White/Black/Teal Triad)
 """
 
 from __future__ import annotations
 
 import re
 
-from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.enum.text import PP_ALIGN
 from pptx.util import Pt
 
-from core.animations import SlideAnimator
-from core.layouts import (
-    L04_circuit_pillars,
-    L06_white_teal_split,
-    add_dag_diagram,
-)
-from core.theme import (
-    FONT_BODY,
-    FONT_BODY_REG,
-    FONT_TITLE,
-    MARGIN_X,
-    add_blank_slide,
-    add_card,
-    add_footer,
-    add_hairline,
-    add_pill,
-    add_template_header,
-    add_textbox,
-)
+from core.layouts import L04_circuit_pillars, L06_white_teal_split, L08_triad_cards
 
 _LRE = "\u202A"
 _PDF = "\u202C"
@@ -97,137 +79,6 @@ def _set_rtl_notes(slide, blocks: list[tuple[str, bool]]) -> None:
             tail_rpr.set("lang", "ar-EG")
 
 
-# Simple 4-node conceptual DAG for Slide 3 (introduces Nodes, Edges & Parallelism without b-levels)
-MODEL_DAG_NODES = {
-    "T1": {"x": 0.50, "y": 0.06, "w": 2, "label": "Load Data"},
-    "T2": {"x": 0.18, "y": 0.46, "w": 4, "label": "Branch A"},
-    "T3": {"x": 0.82, "y": 0.46, "w": 3, "label": "Branch B"},
-    "T4": {"x": 0.50, "y": 0.86, "w": 2, "label": "Merge"},
-}
-MODEL_DAG_EDGES = [
-    ("T1", "T2"),
-    ("T1", "T3"),
-    ("T2", "T4"),
-    ("T3", "T4"),
-]
-
-
-def _build_slide3_system_model(prs):
-    """Slide 3: Formal System Model & Two-Phase List Scheduling + Live Conceptual DAG."""
-    slide = add_blank_slide(prs, bg="OBSIDIAN")
-    hdr = add_template_header(
-        slide,
-        "SYSTEM MODEL",
-        "& LIST SCHEDULING",
-        part_tag="PART 01  ·  OMAR ABDELSALAM",
-        subtitle="Modeling one parallel program as a task graph G = (V, E, w) mapped onto P identical cores",
-    )
-    add_footer(slide, right_text="PART 01  ·  OMAR ABDELSALAM")
-
-    # Left: 3 crisp open-black executive pillars (matches Part 02 Slide 1 visual refinement)
-    lx = MARGIN_X
-    lw = 9.45
-    pillars = [
-        (
-            "01  ·  Task Graph DAG  G = (V, E, w)",
-            "Nodes V are subtasks with known estimated runtimes w(i). Directed acyclic edges E enforce precedence with zero cycles or deadlocks.",
-        ),
-        (
-            "02  ·  P Homogeneous Processors  (c = 0)",
-            "All P cores execute at identical speed. HLFET assumes negligible communication cost (c = 0) between tasks on different cores.",
-        ),
-        (
-            "03  ·  Two-Phase List Scheduling",
-            "Split an NP-complete problem into two fast steps: first rank every task offline, then assign each top ready task to the earliest free core.",
-        ),
-    ]
-    p_shapes = []
-    for idx, (ph, pb) in enumerate(pillars):
-        y = 2.38 + idx * 2.28
-        ln = add_hairline(
-            slide, lx, y, lx + lw, y,
-            color="CYBER_TEAL" if idx < 2 else "NEON_CYAN",
-            width_pt=1.5, name=f"P1Rule_{idx+1}",
-        )
-        h_tb = add_textbox(
-            slide, lx, y + 0.16, lw, 0.50,
-            text=ph, font_size=21.5, bold=True,
-            color="NEON_CYAN" if idx == 2 else "WHITE",
-            font_name=FONT_TITLE, name=f"P1Head_{idx+1}",
-        )
-        b_tb = add_textbox(
-            slide, lx, y + 0.72, lw, 1.18,
-            text=pb, font_size=16.0, color="TEXT_SOFT",
-            font_name=FONT_BODY, line_spacing=1.28, name=f"P1Body_{idx+1}",
-        )
-        p_shapes.extend([ln, h_tb, b_tb])
-
-    # Crisp Two-Phase Pill Flow at bottom-left (visually handing off Phase 1 -> Part 02!)
-    pill1 = add_pill(
-        slide, lx, 9.18, 4.15, 0.58,
-        text="PHASE 1: Assign Priorities",
-        fill="LIGHT_CARD", border=None, text_color="INK_DARK",
-        font_size=14.0, name="P1Phase1Pill",
-    )
-    arr_tb = add_textbox(
-        slide, lx + 4.22, 9.16, 0.72, 0.58,
-        text="→", font_size=24.0, bold=True, color="NEON_CYAN",
-        font_name=FONT_TITLE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
-        name="P1PhaseArrow",
-    )
-    pill2 = add_pill(
-        slide, lx + 5.00, 9.18, 4.45, 0.58,
-        text="PHASE 2: Map Ready Task to Core",
-        fill="CYBER_TEAL", border=None, text_color="INK_DARK",
-        font_size=14.0, name="P1Phase2Pill",
-    )
-
-    # Right: Live 4-node conceptual DAG visual (makes DAG & precedence instantly tangible!)
-    rx = MARGIN_X + 10.10
-    rw = 17.80 - 10.10
-    dag_lbl = add_textbox(
-        slide, rx, 2.24, rw, 0.46,
-        text="CONCEPTUAL PARALLEL TASK GRAPH (DAG)",
-        font_size=16.5, bold=True, color="NEON_CYAN", font_name=FONT_TITLE, name="P1DagHdr",
-    )
-    dag_frame = add_card(
-        slide, rx, 2.78, rw, 5.38,
-        fill="OBSIDIAN", border="SURFACE_EDGE", border_width=1.2, radius=0.04, name="P1DagFrame",
-    )
-    d_edges, d_nodes = add_dag_diagram(
-        slide, MODEL_DAG_NODES, MODEL_DAG_EDGES,
-        box_left=rx + 0.35, box_top=2.88, box_w=rw - 0.70, box_h=5.00,
-        node_diameter=0.88, show_blevel=False, show_labels=True,
-    )
-
-    leg_rule = add_hairline(slide, rx, 8.38, rx + rw, 8.38, color="CYBER_TEAL", width_pt=1.5, name="P1DagRule")
-    leg_txt = add_textbox(
-        slide, rx, 8.54, rw, 1.48,
-        text=(
-            "• Circle (V): Subtask with known runtime w(i)\n"
-            "• Arrow (E): Dependency — child waits for parent (c = 0)\n"
-            "• Parallelism: T2 & T3 run concurrently once T1 finishes"
-        ),
-        font_size=15.0, color="WHITE", font_name=FONT_BODY_REG, line_spacing=1.38, name="P1DagLegend",
-    )
-
-    anim = SlideAnimator(slide, transition="cover_left", transition_speed="med")
-    anim.type_fade(hdr[0], trigger="on_load", duration_ms=200, letter_pct=11000)
-    anim.wave(p_shapes, effect="fade", duration_ms=240, step_ms=45, start_delay_ms=100)
-    anim.wave([pill1, arr_tb, pill2], effect="zoom", duration_ms=240, step_ms=75, start_delay_ms=340)
-    anim.fade_in(dag_lbl, trigger="with_previous", duration_ms=220, delay_ms=180)
-    anim.fade_in(dag_frame, trigger="with_previous", duration_ms=220, delay_ms=200)
-    anim.wave(
-        [d_nodes["T1"], d_nodes["T2"], d_nodes["T3"], d_nodes["T4"]],
-        effect="zoom", duration_ms=240, step_ms=80, start_delay_ms=260,
-    )
-    anim.wave(d_edges, effect="fade", duration_ms=200, step_ms=35, start_delay_ms=460)
-    anim.wipe_in(leg_rule, direction="right", trigger="with_previous", duration_ms=260, delay_ms=540)
-    anim.fade_in(leg_txt, trigger="with_previous", duration_ms=260, delay_ms=600)
-    anim.apply()
-    return slide
-
-
 def build_part_01(prs) -> list:
     slides = []
 
@@ -238,26 +89,26 @@ def build_part_01(prs) -> list:
         title_bottom_teal="PARALLEL DAG SCHEDULING?",
         pillars=[
             ("1.", "Minimize Makespan", "Finish the entire parallel application in the shortest possible total execution time."),
-            ("2.", "NP-Complete Problem", "Finding an optimal DAG schedule on P ≥ 2 cores is NP-complete — fast heuristics are mandatory."),
-            ("3.", "Precedence Order", "Subtasks depend on parent outputs; a task only unlocks once all predecessors complete."),
-            ("4.", "Static Planning", "Compute the entire core mapping offline using known estimated runtimes before launch."),
+            ("2.", "NP-Complete", "Finding the optimal DAG schedule on P ≥ 2 cores is NP-complete — fast heuristics are essential."),
+            ("3.", "Precedence Order", "Subtasks depend on parent outputs; a task only unlocks once every parent finishes."),
+            ("4.", "Balanced Cores", "Keep multiple processors busy together with minimal idle waiting time."),
         ],
-        bottom_caption="Goal: Coordinate dependent subtasks of a single parallel program across multiple cores with minimal idle time.",
+        bottom_caption="Goal: Coordinate dependent subtasks of a single parallel program across multiple cores as fast as possible.",
         part_tag="PART 01  ·  OMAR ABDELSALAM",
         footer_right="PART 01  ·  OMAR ABDELSALAM",
         transition="cover_left",
     )
     _set_rtl_notes(s1, [
-        ("الهدف من السلايد", True),
-        ("لما يكون عندنا برنامج تقيل زي معالجة صور أو محاكاة علمية، بنقسمه لمجموعة subtasks مرتبطة ببعض في شكل DAG ونوزعها على أكتر من Core عشان نخلّص البرنامج كله في أقل وقت ممكن (Makespan).", False),
+        ("الافتتاحية (ليه الموضوع ده مهم؟)", True),
+        ("لما يكون عندنا برنامج تقيل زي معالجة صور أو محاكاة علمية، بنقسمه لمجموعة subtasks مرتبطة ببعض ونشغّلها على أكتر من Core عشان نخلّص البرنامج كله في أقل وقت ممكن.", False),
         ("1. Minimize Makespan", True),
-        ("الهدف الأساسي هو تقليل إجمالي وقت التنفيذ من أول تاسك لحد ما آخر تاسك تخلص.", False),
-        ("2. NP-Complete Problem", True),
-        ("إيجاد أفضل جدول مثالي لـ DAG على 2 Cores أو أكتر مسألة NP-Complete، عشان كده في الواقع بنعتمد على heuristics سريعة زي الـ List Scheduling.", False),
+        ("هدفنا الأساسي نقلّل إجمالي وقت البرنامج من أول تاسك لحد آخر تاسك (Makespan).", False),
+        ("2. NP-Complete", True),
+        ("مشكلة إيجاد الجدول المثالي على 2 Cores أو أكتر هي مسألة NP-Complete — يعني مينفعش نجرّب كل الاحتمالات، فلازم نستخدم heuristics ذكية وسريعة.", False),
         ("3. Precedence Order", True),
-        ("التاسكات هنا مش مستقلة — كل تاسك بتعتمد على مخرجات التاسكات اللي قبلها، ومينفعش تبدأ غير لما كل الـ parents بتوعها يخلصوا.", False),
-        ("4. Static Planning", True),
-        ("أوقات التاسكات معروفة مسبقاً (Estimated Times)، فبنحسب الجدول كله offline مرة واحدة قبل ما البرنامج يشتغل.", False),
+        ("التاسكات هنا معتمدة على بعض؛ مينفعش تاسك تبدأ قبل ما كل اللي قبلها (parents) يخلصوا.", False),
+        ("4. Balanced Cores", True),
+        ("عشان نستفيد فعلاً من الـ Parallelism لازم نوزع الشغل صح ونقلّل وقت انتظار الكورز الفاضية.", False),
     ])
     slides.append(s1)
 
@@ -267,50 +118,73 @@ def build_part_01(prs) -> list:
         right_title_line1="OS vs. DAG",
         right_title_line2="SCHEDULING",
         right_summary=(
-            "Don't confuse HLFET with OS CPU schedulers like Round Robin — "
-            "they operate at completely different layers with opposite goals."
+            "Don't confuse parallel task scheduling with OS CPU schedulers like Round Robin — "
+            "they solve opposite problems at different layers."
         ),
         white_top=(
             "OS Schedulers (RR / SJF)",
-            "Manage independent processes and threads dynamically at runtime with no known dependency graph.",
+            "Manage independent processes and threads dynamically at runtime with no dependency graph.",
         ),
         white_bottom=(
             "Preemptive & Fair",
-            "Time-slice CPU cores to optimize fairness and user responsiveness, paying context-switch overhead.",
+            "Time-slice CPU cores for fairness and user responsiveness, paying context-switch overhead.",
         ),
         teal_top=(
-            "Parallel DAG (HLFET)",
-            "Schedules dependent subtasks of ONE parallel program offline using known estimated times.",
+            "Parallel DAG Scheduling",
+            "Schedules dependent subtasks of ONE parallel program using its known task graph.",
         ),
         teal_bottom=(
             "Non-Preemptive & Fast",
-            "Runs each task to completion on its assigned core to minimize total Makespan.",
+            "Runs each subtask to completion on its assigned core to minimize total Makespan.",
         ),
         part_tag="PART 01  ·  OMAR ABDELSALAM",
         footer_right="PART 01  ·  OMAR ABDELSALAM",
         transition="cover_left",
     )
     _set_rtl_notes(s2, [
-        ("الفرق الجوهري قدام الدكتورة", True),
-        ("أكبر لبس بيحصل إن الناس تخلط بين HLFET وبين خوارزميات الـ OS زي Round Robin و SJF، مع إن الاتنين بيحلوا مشكلتين مختلفتين تماماً.", False),
+        ("نقطة تمييز مهمة قدام الدكتورة", True),
+        ("ناس كتير بتفتكر إن الجدولة هنا شبه Round Robin أو SJF بتوع الـ Operating System — بس الفرق جوهري جداً.", False),
         ("OS Schedulers (RR / SJF)", True),
-        ("بتدير برامج و threads مستقلة عن بعضها بتوصل dynamically وقت التشغيل، وبتشتغل Preemptive (تقطع التاسك وتعمل context switch) عشان تحقق العدالة وسرعة الاستجابة للمستخدم.", False),
-        ("Parallel DAG (HLFET)", True),
-        ("بتنظم أجزاء مرتبطة ببعض (dependent subtasks) لبرنامج واحد بس، بتخطط offline قبل التشغيل، وبتشتغل Non-Preemptive (التاسك بتكمل للآخر على الـ Core بتاعها) بهدف واحد بس: تقليل الـ Makespan.", False),
+        ("بتدير برامج مستقلة ملهاش علاقة ببعض بتوصل وقت التشغيل (Dynamic)، وبتشتغل Preemptive يعني تقطع البروسيس وتبدّل بينهم عشان العدالة وسرعة الاستجابة.", False),
+        ("Parallel DAG Scheduling", True),
+        ("بتدير أجزاء معتمدة على بعض لبرنامج واحد بس، وبتشتغل Non-Preemptive — التاسك بتخش على الـ Core وتكمل للآخر من غير تقطيع عشان نقلّل إجمالي وقت البرنامج (Makespan).", False),
     ])
     slides.append(s2)
 
-    # Slide 3: System Model & Two-Phase List Scheduling + Live Conceptual DAG
-    s3 = _build_slide3_system_model(prs)
+    # Slide 3: Template Slide 8 — 3D Gear + White/Black/Teal Triad (System Model & List Scheduling)
+    s3 = L08_triad_cards(
+        prs,
+        bottom_title="SYSTEM MODEL",
+        bottom_summary=(
+            "Every list scheduler shares Phase 2 —\n"
+            "the real challenge is Phase 1: how should we rank task priorities?"
+        ),
+        cards_data=[
+            (
+                "Task Graph DAG\nG = (V, E, w)",
+                "Nodes V are subtasks with weights w(i). Directed acyclic edges E enforce precedence with zero cycles or deadlocks.",
+            ),
+            (
+                "P Homogeneous\nProcessors",
+                "All P identical cores run at equal speed, assuming negligible transfer delay between cores (c\u00a0=\u00a00).",
+            ),
+            (
+                "Two-Phase List\nScheduling",
+                "Phase 1: Assign task priorities.\n\nPhase 2: Map each top ready task to a free core.",
+            ),
+        ],
+        part_tag="PART 01  ·  OMAR ABDELSALAM",
+        footer_right="PART 01  ·  OMAR ABDELSALAM",
+        transition="cover_left",
+    )
     _set_rtl_notes(s3, [
-        ("الـ System Model الرسمي", True),
-        ("هنا بنحدد الافتراضات اللي هنمشي عليها طول العرض، زي ما باين في الرسمة اليمين:", False),
+        ("الـ System Model اللي هنشتغل عليه طول البرزنتشن", True),
         ("1. Task Graph DAG — G = (V, E, w)", True),
-        ("كل دايرة (V) هي تاسك ليها وقت تنفيذ متوقع w(i)، وكل سهم (E) معناه اعتمادية (Precedence) ومن غير أي cycles عشان ميحصلش deadlock. في الرسمة مثلاً T2 و T3 يقدروا يشتغلوا Parallel أول ما T1 تخلص.", False),
+        ("البرنامج بيتحول لـ Directed Acyclic Graph: كل نود في V هي تاسك ليها وقت تنفيذ متوقع w(i)، وكل سهم في E معناه اعتمادية ومن غير أي cycles عشان ميحصلش deadlock.", False),
         ("2. P Homogeneous Processors (c = 0)", True),
-        ("عندنا عدد P من الـ Cores متطابقين في السرعة، وبنفترض إن تكلفة نقل البيانات بين الـ Cores مهملة (c = 0).", False),
-        ("3. Two-Phase List Scheduling", True),
-        ("الـ List Scheduling بيقسّم المشكلة لمرحلتين: Phase 1 ندي كل تاسك أولوية، و Phase 2 نمسك أعلى تاسك جاهزة ونحطها على أول Core فاضي. والسؤال المهم دلوقتي: نحسب الأولوية في Phase 1 إزاي؟ وده اللي هيشرحه عمرو عبدالعظيم في Part 02 مع HLFET.", False),
+        ("عندنا عدد P من الـ Cores متطابقين في السرعة، وبنفترض إن وقت نقل البيانات بينهم مهمل (c = 0).", False),
+        ("3. Two-Phase List Scheduling (تسليم لـ Part 02)", True),
+        ("فكرة الـ List Scheduling بتقسم الحل لمرحلتين: Phase 1 ندي كل تاسك أولوية، و Phase 2 ناخد أعلى تاسك جاهزة ونحطها على أول Core فاضي. التحدي الحقيقي كله في Phase 1: نحسب الأولوية دي إزاي؟ وده اللي هيجاوب عليه عمرو عبدالعظيم دلوقتي مع خوارزمية HLFET.", False),
     ])
     slides.append(s3)
 
